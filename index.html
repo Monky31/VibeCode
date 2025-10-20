@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WIPS - Web Interactiva Para Sismos. Monitor de actividad sísmica en tiempo real">
+    <title>WIPS - Web Interactiva Para Sismos</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>⚡</text></svg>">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="/" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span>WIPS</span>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#datos">Datos</a></li>
+                    <li><a href="#notificaciones">Notificaciones</a></li>
+                    <li><a href="#acerca">Acerca de</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="notificationContainer" style="position: fixed; top: 80px; right: 20px; z-index: 999; max-width: 400px;"></div>
+
+        <div id="loader" class="hidden" style="text-align: center; padding: 20px;">
+            <p>Cargando datos...</p>
+        </div>
+
+        <section class="hero" id="inicio">
+            <h1>
+                <span>⚡</span>
+                WIPS: Web Interactiva Para Sismos
+            </h1>
+            <p>Monitor de actividad sísmica en tiempo real con datos del USGS</p>
+            
+            <div class="hero-features">
+                <div class="hero-feature">
+                    <h4>📊 Datos en Tiempo Real</h4>
+                    <p>Actualización cada minuto desde el USGS</p>
+                </div>
+                <div class="hero-feature">
+                    <h4>🌍 Cobertura Global</h4>
+                    <p>Monitoreo de terremotos en todo el mundo</p>
+                </div>
+                <div class="hero-feature">
+                    <h4>🔔 Notificaciones</h4>
+                    <p>Alertas personalizadas según tus criterios</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-primary" id="updateBtn">
+                    🔄 Actualizar Ahora
+                </button>
+                <label style="margin-left: 20px; color: white; cursor: pointer;">
+                    <input type="checkbox" id="autoRefreshToggle">
+                    Auto-actualización
+                </label>
+            </div>
+        </section>
+
+        <section id="estadisticas">
+            <h2>📈 Estadísticas</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Total Registrados</div>
+                    <div class="stat-number" id="totalEarthquakes">0</div>
+                    <p style="color: #999; font-size: 0.9em;">Últimas 24 horas</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Significativos</div>
+                    <div class="stat-number" id="significantEarthquakes">0</div>
+                    <p style="color: #999; font-size: 0.9em;">Magnitud 4.5+</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Máxima Magnitud</div>
+                    <div class="stat-number" id="maxMagnitude">N/A</div>
+                    <p style="color: #999; font-size: 0.9em;">En el período</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Última Actualización</div>
+                    <div style="color: var(--primary); font-weight: 600; margin: 10px 0; font-size: 0.9em;" id="lastUpdate">--:--</div>
+                    <p style="color: #999; font-size: 0.9em;">Hace poco</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="datos">
+            <h2>🌍 Datos Sísmicos</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="magnitudeFilter">Magnitud Mínima</label>
+                    <input type="number" id="magnitudeFilter" min="0" max="10" step="0.1" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="searchInput">Buscar por ubicación</label>
+                    <input type="text" id="searchInput" placeholder="Ej: Chile, Japón">
+                </div>
+                <div style="display: flex; gap: 10px; align-items: flex-end;">
+                    <button class="btn btn-primary" onclick="openAdvancedSearch()">🔍 Búsqueda Avanzada</button>
+                    <button class="btn btn-secondary" onclick="exportToCSV()">📥 Exportar CSV</button>
+                </div>
+            </div>
+
+            <div id="earthquakesContainer">
+                <p class="text-center">Cargando datos...</p>
+            </div>
+
+            <div id="paginationContainer"></div>
+        </section>
+
+        <section id="notificaciones">
+            <h2>🔔 Mis Notificaciones</h2>
+            
+            <button class="btn btn-primary" id="notifyBtn">
+                + Crear Nueva Suscripción
+            </button>
+
+            <h3 style="margin-top: 30px;">Suscripciones Activas</h3>
+            <div id="subscriptionsContainer">
+                <p>No tienes suscripciones activas</p>
+            </div>
+        </section>
+
+        <section id="acerca">
+            <h2>ℹ️ Acerca de WIPS</h2>
+            
+            <h3>Información del Proyecto</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>Nombre</h4>
+                    <p>WIPS - Web Interactiva Para Sismos</p>
+                </div>
+                <div class="card">
+                    <h4>Objetivo</h4>
+                    <p>Monitoreo de sismos con datos en tiempo real</p>
+                </div>
+                <div class="card">
+                    <h4>Asignatura</h4>
+                    <p>Lenguaje de Programación y POO</p>
+                </div>
+                <div class="card">
+                    <h4>Modalidad</h4>
+                    <p>Prototipo con funciones avanzadas</p>
+                </div>
+            </div>
+
+            <h3>Integrantes del Proyecto</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>👤 Mateo Lastra</h4>
+                    <p>Desarrollo Full-Stack</p>
+                </div>
+                <div class="card">
+                    <h4>👤 Sofia Lopez</h4>
+                    <p>Diseño y Frontend</p>
+                </div>
+                <div class="card">
+                    <h4>👤 Juan Manuel Londoño</h4>
+                    <p>Backend y Base de Datos</p>
+                </div>
+            </div>
+
+            <h3>Características Principales</h3>
+            <ul class="feature-list">
+                <li>Monitoreo en tiempo real de terremotos globales</li>
+                <li>Datos actualizados cada minuto desde el USGS</li>
+                <li>Sistema de notificaciones personalizables</li>
+                <li>Filtros por magnitud y ubicación</li>
+                <li>Búsqueda avanzada de eventos sísmicos</li>
+                <li>Exportación de datos a CSV</li>
+                <li>Interfaz moderna y responsiva</li>
+                <li>Almacenamiento local (LocalStorage)</li>
+            </ul>
+        </section>
+    </div>
+
+    <div id="notificationModal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;">
+        <div style="background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%;">
+            <h2 style="margin-bottom: 20px;">Nueva Suscripción</h2>
+            
+            <form id="subscriptionForm">
+                <div class="form-group">
+                    <label for="minMagnitude">Magnitud Mínima</label>
+                    <input type="number" id="minMagnitude" min="0" max="10" step="0.1" value="2.5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="latitude">Latitud (Opcional)</label>
+                    <input type="number" id="latitude" step="0.0001" placeholder="Ej: 4.5709">
+                </div>
+
+                <div class="form-group">
+                    <label for="longitude">Longitud (Opcional)</label>
+                    <input type="number" id="longitude" step="0.0001" placeholder="Ej: -74.2973">
+                </div>
+
+                <div class="form-group">
+                    <label for="maxDistance">Distancia Máxima (km)</label>
+                    <input type="number" id="maxDistance" min="0" step="10" value="500">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyEmail" checked>
+                        Notificación por Email
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyPush" checked>
+                        Notificación Push
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Crear Suscripción</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeNotificationSettings()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="advancedSearchModal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;">
+        <div style="background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%;">
+            <h2 style="margin-bottom: 20px;">Búsqueda Avanzada</h2>
+            
+            <div class="form-group">
+                <label for="advMinMag">Magnitud Mínima</label>
+                <input type="number" id="advMinMag" min="0" max="10" step="0.1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="advMaxMag">Magnitud Máxima</label>
+                <input type="number" id="advMaxMag" min="0" max="10" step="0.1" value="10">
+            </div>
+
+            <div class="form-group">
+                <label for="advStartDate">Fecha Inicio</label>
+                <input type="date" id="advStartDate">
+            </div>
+
+            <div class="form-group">
+                <label for="advEndDate">Fecha Fin</label>
+                <input type="date" id="advEndDate">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="performAdvancedSearch()">Buscar</button>
+                <button class="btn btn-secondary" onclick="closeAdvancedSearch()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>WIPS © 2025</strong> - Web Interactiva Para Sismos</p>
+        <p>Datos proporcionados por el <a href="https://earthquake.usgs.gov/" target="_blank">USGS Earthquake Hazards Program</a></p>
+        <p style="margin-top: 15px; font-size: 0.9em;">Proyecto desarrollado para la asignatura Lenguaje de Programación y POO</p>
+        <p style="margin-top: 10px; font-size: 0.85em;">
+            Integrantes: Mateo Lastra | Sofia Lopez | Juan Manuel Londoño
+        </p>
+    </footer>
+
+    <script src="js/app.js" defer></script>
+</body>
+</html>
+
